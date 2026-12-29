@@ -1,0 +1,7 @@
+{
+  "status": "Exploratory extension. Overall image and error summaries, including mean forward/backward disagreements, were known when choosing the diagnostic. No independent or prospective validation is claimed.",
+  "input": "Out-of-fold and held-out IPN with DIS, matched DexYCB original/patch sets and their fixed cameras, and natural DexYCB and HO-3D windows. Same F predictions. A secondary control applies the identical rule to direct tracking only if distances to the chord are available. No labels at decision time.",
+  "criterion": "Let D=d(F,C) and H=d(U,V). Use F exactly when D>H, otherwise use C. No threshold tuning or adaptation to the cohort. H/2 is the geometric half-spread of the forward and reverse paths, used as an observable scale, not a calibrated error radius.",
+  "analysis": "Report mean realization, fraction using F and coverage of d(F,Y)<=H/2 among accepted outputs, including any zero denominators. Compare to always F, always C and the expected error of a random selector using the same fraction in each unit. Include 10-pixel side-correct success and error > chord by 10 pixels. Compute paired contrasts within units and give pointwise intervals. No model selection.",
+  "bounds": "For any P with D=d(P,C), supremum of d(P,Y)-d(C,Y) over d(P,Y)<=r equals min(D,2r-D). Proof by triangle inequality and a line segment from P toward C. Audit algebraic identities against all scores. The no-assumption bound at fixed B is a separate claim and requires no gate."
+}

@@ -1,0 +1,8 @@
+{
+  "status": "Exploratory extension after inspection of the main results and ordinary displacement limits. No additional selection by outcome.",
+  "decision_utc": "2026-12-28 23:54 UTC",
+  "contrast": "For the chord C, filtered DIS estimate P and mean joint distance d, compare the midpoint (C+P)/2 and the same midpoint limited to a 10 px distance from C with C, P and the original 10 px cap. The loss is d(Q,Y). Signed excess subtracts min(d(C,Y),d(P,Y)) at each position. A negative excess is possible, since Q can be a new prediction.",
+  "theory": "For any unrestricted Y the maximum excess is max(d(Q,C),d(Q,P)). Under d(Q,C)<=B the smallest possible maximum is max(D/2,D-B) where D=d(P,C). Move from C towards P through min(B,D/2). No fitting, tuning or selection.",
+  "comparison": "All data, eligible positions and aggregation units of the original limit study. All three masked cohorts on original and patched imagery. Natural IPN held-out and cross-fitted participants, ten-person fixed-view DexYCB and rounded HO-3D shape groups. Keep all conditions regardless of direction. Report errors with the same weighting as the main comparisons. Report the signed excess, its nonnegative worst-case bound and the mean loss differences with paired uncertainty.",
+  "omissions": "Use equal participant means omitting one of the six evaluation participants per group at a time without refitting. Retain the full cohorts in all main analyses."
+}

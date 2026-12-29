@@ -1,0 +1,5 @@
+cohort,rows,windows,positions,max_query_error,max_difference_chord,max_difference_time,max_difference_AA,max_difference_FF
+pilot,29962,2306,14981,6.103515625e-05,0.0,0.0,0.0,0.0
+A,14898,1146,7449,3.0517578125e-05,0.0,0.0,0.0,0.0
+B,60166,4656,30083,6.103515625e-05,0.0,0.0,0.0,0.0
+natural,1284,166,1284,3.0517578125e-05,0.0,0.0,0.0,0.0

@@ -1,0 +1,7 @@
+{
+  "date_utc": "2026-12-28",
+  "status": "Exploratory paired reanalysis. The all-window values and their direction by participant were inspected during figure design. The two camera means on matched times were also available. This is not a confirmatory or preregistered test.",
+  "purpose": "Show all six participants. Quantify whether the observed change in the CoTracker3 versus DIS contrast across cameras depends on selecting different times.",
+  "design": "Using the primary DIS coefficients for both sources, compute D = S for CoTracker3 minus S for DIS per person and camera. Compare D on camera 2 minus D on camera 1 within people for (i) all eligible windows in either view separately and (ii) the exact time intersection selected by the previous analysis. Show both. Also tabulate the point-tracker-specific coefficient sensitivity using the same people, windows, targets and measures.",
+  "interpretation": "A descriptive interaction in this sample. Do not infer a causal camera effect or a universal motion-source ranking. The same participants contribute to both camera estimates. Use paired t intervals and report paired sample support, without selecting scenarios for significance."
+}

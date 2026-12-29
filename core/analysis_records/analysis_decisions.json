@@ -1,0 +1,31 @@
+{
+  "status": "Retrospective analysis record for the manuscript. Existing IPN and DexYCB results and the supplied internal review were available. This is not a preregistration.",
+  "date_utc": "2026-12-27",
+  "estimands": {
+    "I": "mean over participants of (F-A among non-patterned targets) minus (F-A among patterned targets); paired within person",
+    "S": "mean by unit of (F-A patched) minus (F-A original) on the same windows and endpoints",
+    "D": "within-unit S for CoTracker3 minus S for DIS; uncorrected trajectory blend for both estimators",
+    "scale": "Each position's joint distance divided by the reference palm RMS radius. Display as percent of radius."
+  },
+  "averaging": "Mean over eligible positions within a unit then equal weight to units unless qualified. A repeated video or shared camera is never counted as an independent person. Initial four-person series: sequence summaries conditional on the observed participants; also pool by person.",
+  "families": {
+    "principal": "Five related descriptive tests: held-out IPN I and each of four S values from the six additional DexYCB participants (two cameras crossed with two sources). Two-sided t statistics on participant means, Holm adjustment across five, Bonferroni 99% marginal intervals. Exact two-sided sign tests as checks. Retrospective, not confirmatory claims.",
+    "thresholds": "For each IPN split, a separate nine-comparison sensitivity family on error, side-correct 10 px success and error above 20 px by reference type (each of two strata and their interaction). BH adjusted t-test p-values are diagnostics; reused folds and correlated endpoints preclude an independence claim.",
+    "other": "All other contrasts are descriptive and exploratory. Paired t summaries at small numbers of independent participants. Conditional sequence summaries and larger transfer cohorts include paired percentile bootstrap intervals. No frame-level independent tests."
+  },
+  "resampling": {
+    "seed": 20261225,
+    "draws": 5000,
+    "scheme": "Same indices for paired methods and conditions. Sequence resampling describes conditional variability only."
+  },
+  "additional_checks": [
+    "CoTracker3 on all scoreable IPN natural gaps, source-specific A/F refits with same rows and algorithm as DIS. Repeat frozen DIS gains on tracked positions.",
+    "Compare overlapping time intervals at two fixed cameras separately from full coverage.",
+    "Opposite directions and spatial displacement of DIS fields preserve their norm distributions; do not use references for field modification.",
+    "Context interpolation uses only available outside detections, with all competitors rescored on the same subset.",
+    "Report within-participant tail and threshold summaries, mirrored positions and stratification by duration with common participants."
+  ],
+  "limits": [
+    "No external upload. No independent reference presumed. No automatic deployment inference. No claim of improved overall accuracy."
+  ]
+}

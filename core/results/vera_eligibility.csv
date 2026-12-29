@@ -1,0 +1,7 @@
+scope,kind,universe,candidates,eligible,gaps,people,videos,side_match,pairs
+complete,masked,8901,7154,6469,6453,13,52,6465,6469
+complete,natural,8901,76,56,49,12,29,56,56
+partial,masked,1423,975,542,542,12,37,540,542
+partial,natural,1423,157,82,67,7,20,73,82
+available,masked,10324,8129,7011,6993,13,52,7005,7011
+available,natural,10324,233,138,115,12,34,129,138

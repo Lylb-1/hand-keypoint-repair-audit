@@ -1,0 +1,4 @@
+subset,positions,classifiable,participants,nonpatterned,patterned,paired_people,paired_nonpatterned,paired_patterned,mean_label_distance,mean_absolute_change,maximum_absolute_change,maximum_separation
+all,6469,6465,13,6114,351,13,6114,351,0.5706780143538543,0.04949394856348587,14.02889399371494,43.71539341567196
+coincident,5908,5904,13,5606,298,13,5606,298,0.0,0.0,0.0,0.0
+changed,561,561,13,508,53,10,405,53,5.945628197524102,0.5357612938153089,14.02889399371494,43.71539341567196

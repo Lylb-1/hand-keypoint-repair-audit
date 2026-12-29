@@ -1,0 +1,16 @@
+pool,kind,positions,n,copy,linear,other,unavailable
+controlled,synth,14981,49,0,0,14981,0
+6A,natural,179,6,0,0,176,3
+6A,synth,7449,6,0,0,7449,0
+10A,natural,205,10,0,0,201,4
+10A,synth,10342,10,0,0,10342,0
+6B,natural,349,6,0,0,347,2
+6B,synth,30083,6,0,0,30083,0
+10B,natural,641,10,0,0,639,2
+10B,synth,44002,10,0,0,44002,0
+6rule,natural,39,4,0,0,36,3
+6rule,synth,34787,6,0,0,34787,0
+HO,natural,438,6,0,0,438,0
+HO,synth,91758,10,0,0,91758,0
+VERA,natural,56,12,0,0,0,56
+VERA,synth,6469,13,0,0,0,6469

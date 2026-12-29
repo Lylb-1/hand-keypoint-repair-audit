@@ -1,0 +1,9 @@
+pool,test,effective_match_pct,agreement_with_pool_rule
+initial,pooled,84.24061645538156,1.0
+initial,split_cameras,87.75790921595598,1.0
+initial,split_streams,84.4243932058141,1.0
+initial,split_people,84.23941082261165,1.0
+extended,pooled,76.73334767333476,1.0
+extended,split_cameras,92.7345537757437,1.0
+extended,split_streams,76.74898388312607,1.0
+extended,split_people,76.50863750642549,1.0

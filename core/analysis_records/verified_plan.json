@@ -1,0 +1,14 @@
+{
+  "status": "Retrospective diagnostic. Overall and revised-only F minus A, as well as the overall target interactions, were already known. This is not preregistration.",
+  "date_utc": "2026-12-28",
+  "purpose": "Separate the target interaction on pairs where the scoring coordinates coincide from the interaction on pairs where verification changes coordinates. Also describe the signed and absolute change of the error contrast.",
+  "sample": "All complete masked VERA-Hand positions with a corresponding same-side IPN reference. Exclude unclassifiable IPN positions for interactions. In each subset retain only participants with both strata to compute the interaction, and report support.",
+  "subsets": [
+    "all",
+    "coincident (mean joint distance <= 1e-4 px)",
+    "changed (> 1e-4 px)"
+  ],
+  "estimands": "For each scoring source, subtract patterned from non-patterned F minus A per participant. Then compare the two sources at fixed predictions, without refitting. Test |change in F minus A| <= 2 times the mean joint displacement between references at every paired position.",
+  "intervals": "Descriptive paired participant bootstrap (5000, seed 20261225) if at least ten participants, two-sided paired t otherwise, no singleton interval. Do not select subgroups by significance.",
+  "interpretation": "Coordinate equality and change are both conditional on the pair of references. A changed position need not be a correction. This does not establish independent ground truth."
+}
