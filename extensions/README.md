@@ -1,25 +1,33 @@
-# Supplementary analyses
+# Supplementary experiments
 
-The CSV files in `summaries/` contain numeric inputs for Figures S3–S5 and Tables S18–S30. Missing entries denote quantities that do not apply to that row. Errors are mean Euclidean distances over the 21 joints in pixels. Unless stated otherwise, contrasts specify the first fit minus the second. Intervals in these supplementary comparisons use paired unit means. The participants or sequences in different rows can overlap.
+Distances are in pixels. Each error averages 21 Euclidean joint distances. Empty cells mark quantities that do not apply. Tables S19, S21, S26 and S29 use participant-level contrasts for IPN. The initial DexYCB transfer experiments give the 49 sequences equal weight, conditional on four people.
 
-## Results and checks
+## Which contrast is being tested?
 
-- **S18 and Figure S3**. A copy compares one pose to each neighbouring pose and uses the smaller of two maximum joint errors. A midpoint uses the maximum second difference. The score takes the smaller of these residuals. The log histogram uses half-decade bins with a display floor of 1e-15 pixels. The gap triplets and the unrestricted reference runs have different denominators.
-- **S19–S20**. Polynomial, directional and joint-specific versions have 18, 8 and 126 coefficients. The directional design has four columns for each of two gains. The split named train31 is leave-one-participant-out. The six-person test uses fits on the complete development set. The transfer summaries average the initial 49 sequences equally. The clipped linear mean also appears in the core results, with a different interval procedure there.
-- **S21 and Figure S4**. Lin and Net mean the primary linear predictor and the residual model. Epoch zero retains the initial, very small residual. The summaries distinguish unrestricted classifiable positions from side-matched positions. The two additional Asub rows describe a training-size diagnostic. Blank counts on absolute means are intentional.
-- **S22 and Figure S5**. The letter r indicates the reference palm radius. The size setting specifies patch half-width. The smoothed placements still use reference hand locations.
-- **S23–S24**. The convention flag is common to each pool. In the natural-gap summaries A and B in the pool names identify cameras 1 and 2. The numbers 6 and 10 denote nested sets of people. HO refers to HO-3D. The side-rule table uses only distance for its 10-pixel rates. The primary analysis additionally requires the correct side. Entries across eligibility rules are not independent counts.
-- **S25**. The combined 11,675 positions include 79 without classifiable triplets. The other columns use 8,949 development and 2,647 held-out positions. The smoothing indices 0 to 7 correspond to powers of ten from -2 through 5.
-- **S26–S27**. P uses all patterned labels. Psub is the matched patterned pool called P with subscript m in the tables. The held-out and five-fold predictions use distinct arrays. The former group is included in the latter evaluation. The reported gains average over fits. IPN averages predictions over five draws before scoring. DexYCB averages their errors.
-- **S28**. Anchor and local speeds use a common availability mask. The two outer-quartile estimates use all contributing units. The change uses only common units. Wide intervals, in some cases with only two pairs, should not be read as equivalence.
-- **S29**. The network predicts offsets from the chord directly. Its DexYCB input neighbourhood uses a unique participant, sequence, camera and both endpoints. Each of the 2,306 windows has distinct interior positions. The patch reduces the advantage of F without reversing the mean ranking.
-- **S30**. Three estimators operate on the same 4,638 positions from 16 sequences. Mean chain displacement averages the Euclidean changes over joints, positions and then sequences.
+**IPN.** For each person, calculate F minus A separately on non-patterned and patterned references. Subtract the second value from the first. This gives `I_clean`. Repeat with sampled motion perturbations to get `I_pert`. The column `S_like` contains the change in this interaction.
 
-The column I_clean is the F-minus-A error contrast on non-patterned IPN targets minus the corresponding contrast on patterned targets. I_pert repeats it with externally sampled motion perturbations. S_like denotes I_pert minus I_clean. On DexYCB the response S is the patched contrast minus the original contrast on the same sequences. A positive value alone does not imply a reversal. Most checks are exploratory.
+**DexYCB.** Compare F minus A between the same images with and without a patch. The difference, patched minus original, is `S`. Check the two signed errors before concluding that the models exchanged rank. [Table S20](summaries/S20_transfer.csv) and [Table S29](summaries/S29_transfer.csv) illustrate the distinction.
+
+## Table notes
+
+| Table | What to check |
+|---|---|
+| [S18](summaries/S18_boundaries.csv) | The copy residual chooses one neighbour for all joints. The midpoint residual uses the second difference. The score takes the smaller residual. In [Figure S3](summaries/FigS3_log_bins.csv) the display floor is 10⁻¹⁵ pixels and bins span half a decade. The gap and reference-run panels use different populations. |
+| [S19](summaries/S19_model_capacity.csv) and S20 | The directional fit has four coefficients per direction. `train31` denotes leave-one-participant-out prediction. The transfer fit uses all 31 development participants. S20 uses paired t intervals. The main sequence analysis uses resampling. |
+| [S21](summaries/S21_residual.csv) | `Lin` and `Net` identify the linear and residual fits. At [epoch zero](summaries/S21_epoch_zero_abs_difference.csv) the head retains a small random correction. The two Asub rows describe the matched-size diagnostic. |
+| [S22](summaries/S22_patch.csv) | The size factor multiplies palm radius to define half-width. Both smoothed trajectories still use reference locations. [Figure S5](summaries/FigS5_length.csv) groups the changes by gap length. |
+| [S23](summaries/S23_calibration.csv) and [S24](summaries/S24_side_rules.csv) | A and B in the pool codes denote cameras 1 and 2. The six-person sets are nested in the ten-person sets. The 10-pixel rates in S24 use distance alone. Main-text success also requires the correct side. |
+| [S25](summaries/S25_temporal_context.csv) | Of 11,675 positions with context, 79 lack classifiable triplets. The two split columns retain 8,949 and 2,647 positions. Smoother indices 0 through 7 correspond to powers of ten from −2 through 5. |
+| [S26](summaries/S26_pool_scores.csv) and [S27](summaries/S27_summary.csv) | P uses patterned labels. Psub matches the sample count of F. IPN averages five predicted poses before scoring. DexYCB averages their errors. The [gain file](summaries/S26_pool_gains.csv) reports the fraction of clipped values above 0.999 in its last column. |
+| [S28](summaries/S28_speed_contrasts.csv) | Quartile means include every unit in that quartile. Their paired difference includes only units in both. Just two to seven units enter each comparison. |
+| S29 | The 2,306 windows are indexed by participant, sequence, camera and both endpoints. Windows sharing a start time can end at different frames. |
+| [S30](summaries/S30_flow.csv) | All three estimators use the same 4,638 positions. Motion averages the lengths of the changes in joint displacement, first across joints, then positions and sequences. |
+
+The additional comparisons are exploratory. The paired unit intervals answer a conditional question about the observed samples. Several evaluations reuse the same participants.
 
 ## Optional reaggregation with separately obtained inputs
 
-The default runner only needs the supplied summaries. The programs below are for holders of the matching licensed inputs and derived caches. They are not an end-to-end pipeline from videos. Run each with `--help` for argument names. Supply fresh output paths.
+The default runner uses only the supplied summaries. The programs below require separately authorised scores or caches. Use `--help` on each entry point to check its arguments and write results to a fresh directory.
 
 | Program in optional/ | Required numerical inputs | Coverage |
 |---|---|---|
@@ -29,4 +37,4 @@ The default runner only needs the supplied summaries. The programs below are for
 | refit_pools.py | IPN frame index, inner products, IPN and DexYCB trajectory caches and normalised motion perturbations | Refit S26 and S27 with separate held-out and fold arrays |
 | refit_tcn.py and network_defs.py | IPN frame index, IPN and DexYCB trajectory caches and summaries/S29_epochs.csv | Refit held-out models for S29 and evaluate transfer using the complete key |
 
-The temporal refit uses PyTorch 2.5.1. GPU arithmetic and library versions can affect exact values. The optional legacy comparison in the temporal script is a diagnostic for collisions if a window is indexed by its start only. Use the complete key for results. The optional programs can produce restricted position or sequence records. Keep their outputs outside a shared working tree. No program downloads a benchmark or model checkpoint.
+The temporal refit uses PyTorch 2.5.1. GPU arithmetic can affect exact values. The optional `--legacy` diagnostic measures the effect of collisions when windows are identified by start time alone. Use the complete key for analysis. Keep any individual records generated by these tools outside the repository.

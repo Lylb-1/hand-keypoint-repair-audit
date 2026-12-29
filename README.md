@@ -1,41 +1,50 @@
 # How label filtering changes reliance on optical flow in hand keypoint repair
 
-This package accompanies a study of temporal hand keypoint repair. It tests how the filtering of training labels changes the errors of models that use motion between two fixed endpoints. A uses all classifiable training targets and F uses targets without the specified temporal patterns.
+Two detectors see a hand before and after a gap. How much should the repair follow the motion inside the gap? We fitted the same model to two sets of training labels. Fit **A** used all classifiable labels. Fit **F** omitted exact copies and local midpoints.
 
-This repository contains analytical programs, aggregate tables, coded unit summaries and binned plot inputs. It excludes individual hand examples, trajectories, per-position prediction files, fitted matrices, neural-network weights, manuscript files and author contact information.
+## Check the main estimates
 
-## Run the checks
+Download the source archive, extract it and run the following command from its top directory with Python 3.12. This check uses the standard library and reads four small CSV files after verifying the file hashes.
 
-Use Python 3.12 or a compatible later version. From this directory, verify the integrity of the source tree with the standard library alone.
+    python -B run_checks.py --summary
 
-    python -B run_checks.py --checksums-only
+The program subtracts A's error from F's within each participant or sequence. Negative numbers favour F. The two experiments then ask different questions.
 
-For numerical checks, use the environment specified in core/requirements-numeric.txt.
+| IPN HandS | People | Difference between target classes |
+|---|---:|---:|
+| Held out | 6 | −0.822 px |
+| Leave one participant out | 31 | −1.318 px |
 
-    python -B run_checks.py --no-plots --out checked
+The last column gives the effect on non-patterned targets minus the effect on patterned targets. In the held-out group the two effects were −0.366 and +0.456 pixels. Pooling the targets hides this difference. [Participant means](core/results/audit_ipn_units.csv) · [Estimates and intervals](core/results/ipn_summary.csv)
 
-For figures, add Matplotlib 3.11.2 to the numerical environment. Install core/requirements-plot.txt in a separate Python environment for the ReportLab plates. Supply that interpreter as the last argument.
+| DexYCB | Averaging unit | DIS | CoTracker3 |
+|---|---|---:|---:|
+| Initial set | 49 sequences from 4 people | +8.385 px | +4.625 px |
+| Camera 1 | 6 additional people | +2.462 px | +1.635 px |
+| Camera 2 | The same 6 people | +4.243 px | +6.459 px |
 
-    python -B run_checks.py --out rendered --plot-python PATH_TO_PLOT_PYTHON
+Here the entries give the change in F minus A after inserting a patch between fixed endpoints. On the initial DIS sequences, F went from 0.302 pixels ahead to 8.083 pixels behind. A positive change can also leave F ahead, as it did for the [network trained from scratch](extensions/summaries/S29_transfer.csv). [Unit means](core/results/audit_motion_units.csv) · [Paired estimates](core/results/paired_contrasts.csv)
 
-Use a fresh output directory. Keep assertions enabled. The runner makes no network requests. It checks paired estimates from coded means, confidence intervals, multiplicity and mathematical identities, including leave-one-participant-out sensitivity. It also checks counts, matched estimates and contrast definitions for the additional analyses. The numerical checks are conditional on the distributed inputs. They cannot verify how a provider produced a reference label.
+## Reproduce the analysis
 
-The default run reproduces Figures 2 and 4–9 and Supplementary Figures S1 and S3–S5. Figures 1 and 3, S2 and the graphical abstract need case-level inputs or fitted coefficients that this repository omits. The complete drawing code remains available for use with separately authorised inputs. The optional --require-identical flag checks the original figure hashes. Font versions, numerical libraries and operating systems may change file bytes even when the estimates agree. Use the font environment variables described in core/ENVIRONMENT.md when Arial is unavailable.
-
-## Map of the evidence
-
-| Directory | Contents |
+| Task | Command |
 |---|---|
-| core/results | Article estimates, coded unit tables and Sections S1–S8 |
-| core/scripts | Analysis and drawing programs, including optional licensed-input adapters |
-| core/analysis_records | Analysis decisions and sensitivity plans, some written after initial results |
-| extensions/summaries | Section S9, Tables S18–S30 and inputs for Figures S3–S5 |
-| extensions/optional | Additional analyses for holders of separately authorised input files |
+| Check the file inventory | `python -B run_checks.py --checksums-only` |
+| Check intervals, exclusions, contrasts and bounds | `python -B run_checks.py --no-plots --out checked` |
+| Run the checks and draw the figures | `python -B run_checks.py --out rendered --plot-python PATH_TO_PLOT_PYTHON` |
 
-See [the core dictionary](core/DATA_DICTIONARY.md) and [supplementary analysis notes](extensions/README.md). The two IPN evaluation designs and multiple DexYCB views overlap. The 49 sequences come from four participants. Sequence intervals describe these people conditionally. The negative interaction on IPN and a positive change under a DexYCB image patch address different questions.
+Use a new output directory for each run. The numerical checks require [NumPy, pandas and SciPy](core/requirements-numeric.txt). For figures, add Matplotlib 3.11.2 to that environment. The core figures use [a second environment](core/requirements-plot.txt) with ReportLab. Pass its Python executable in place of `PATH_TO_PLOT_PYTHON`. Font choices and the optional byte-for-byte comparison are explained in [the environment notes](core/ENVIRONMENT.md).
 
-## Scope and access
+The checks work offline. They start from coded unit means and aggregate tables. They cannot verify how annotations were made or recover estimates for failures outside the retained sample.
 
-Re-estimation from raw videos requires original benchmark permissions, detector and trajectory caches, and the specified model checkpoints. See [input provenance](core/INPUTS.md). No benchmark rights are conveyed here. Do not add restricted inputs or generated raw diagnostics to the shared directory. No blanket licence is asserted for third-party content.
+## What the files cover
 
-OpenAI Codex (GPT-6) assisted with analysis code, numerical checks, documentation and plotting. Additional analyses supplied through WorkBuddy informed the robustness evaluation. Plots are rendered from numerical data or mathematical expressions.
+- [Main results and Sections S1–S8](core/README.md) link estimates to their inputs.
+- [Section S9](extensions/README.md) covers changes of label pool, network, intervention, evaluation rule and flow estimator.
+- [Input requirements](core/INPUTS.md) describe how to use separately authorised benchmark files for further analysis.
+
+This public copy can draw Figures 2 and 4–9, S1 and S3–S5. The examples in Figures 1 and 3 and the graphical abstract require selected case data. Figure S2 requires fitted linear coefficients. These inputs, along with videos, individual predictions, model weights and linkage keys, are excluded.
+
+The author conceived the question and core method, designed the experiments and interpreted the results. OpenAI Codex (GPT-6) assisted with the derivations, text, analysis and plotting code, and numerical checks. Tencent WorkBuddy assisted with internal review and supplementary analyses.
+
+The files carry no right to redistribute third-party benchmarks. Consult the terms of each provider before sharing derived material.

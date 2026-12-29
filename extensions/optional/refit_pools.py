@@ -1,7 +1,7 @@
 """Recover S26 and S27 from the licensed trajectory and summary inputs.
 The held-out split and the five-fold evaluation use distinct prediction arrays.
 """
-import argparse, sys, time, math
+import argparse
 from pathlib import Path
 import numpy as np, pandas as pd
 from scipy import stats
@@ -13,9 +13,9 @@ def project_gr(C, D):
     return G, D - G
 
 
-def unpack():
-    df = pd.read_csv(DATA/"ipn_frames.csv.gz")
-    q = np.load(DATA/"ipn_inner_products.npz", allow_pickle=False)["gram"]
+def unpack(data):
+    df = pd.read_csv(data/"ipn_frames.csv.gz")
+    q = np.load(data/"ipn_inner_products.npz", allow_pickle=False)["gram"]
     assert q.shape == (len(df), 21, 6) and np.isfinite(q).all()
     assert np.max(abs(q[:, :, -1].mean(1))) < 1e-8
     complete = df.second_px.notna() & df.copy_px.notna()
@@ -71,12 +71,9 @@ def main():
     p=argparse.ArgumentParser()
     for name in ['cache','data','perturb','out']:p.add_argument('--'+name,type=Path,required=True)
     args=p.parse_args()
-    global DATA
-    DATA=args.data
     OUT=args.out
     OUT.mkdir(exist_ok=True,parents=True)
-    t0=time.time()
-    df_ipn, gram_ipn, X_ipn, _ = unpack()
+    df_ipn, gram_ipn, X_ipn, _ = unpack(args.data)
     z=np.load(args.cache / 'ipn_positions_traj.npz',allow_pickle=False)
     C,U,V,G,R,Y=[z[k] for k in ('C','U','V','G','R','Y')]
     L,k= z['L'],z['k']
@@ -95,12 +92,10 @@ def main():
 
     pools = {"A": tag != "unavailable", "F": tag == "other", "P": (tag == "copy") | (tag == "linear")}
     tr = split == "train31"
-    participants_tr = sorted(np.unique(group[tr]))
     rng_cv = np.random.default_rng(42)
     cv_folds = np.array_split(rng_cv.permutation(np.array(sorted(np.unique(group)))), 5)
 
-    # Out-of-sample predictions for val6 (3 seeds identical Linear fit; single fit) and LOO/CV5
-    # We use val6 (trained on all train31) and 5-fold participant CV over 37 participants (for Psub 5 draws averaged).
+    # The six test participants reappear in CV. Keep the two predictions separate.
     pred_clean = {m: np.full(len(L), np.nan) for m in ("A", "F", "P", "Psub")}
     pred_pert = {m: np.full(len(L), np.nan) for m in ("A", "F", "P", "Psub")}
     motion_rows = []
@@ -114,13 +109,13 @@ def main():
             ab = np.clip(X[ps[m]] @ models[m], 0, 1)
             motion_rows.append(dict(split=label_tag, model=m, n_train=len(ps[m]),
                                     mean_g=float(ab[:, 0].mean()), mean_r=float(ab[:, 1].mean()),
-                                    frac_g_gt1=float((ab[:, 0] > 0.999).mean())))
+                                    fraction_g_above_0_999=float((ab[:, 0] > 0.999).mean())))
         # Psub: 5 draws of size n_F without replacement
         nF = len(ps["F"])
         r_sub = np.random.default_rng(777)
         preds_s_c, preds_s_p = [], []
         m_subs = []
-        for d_i in range(5):
+        for _ in range(5):
             sub_ix = r_sub.choice(ps["P"], size=nF, replace=False)
             m_s = fit_obj.train(sub_ix)
             m_subs.append(m_s)
@@ -130,7 +125,7 @@ def main():
             preds_s_p.append(C[te_idx] + ab_p[:, 0][:, None] * G_p[te_idx] + ab_p[:, 1][:, None] * R_p[te_idx])
         mean_ab_g = np.mean([np.clip(X[ps["P"]] @ ms, 0, 1) for ms in m_subs], axis=0).mean(axis=0)
         motion_rows.append(dict(split=label_tag, model="Psub", n_train=nF,
-                                mean_g=float(mean_ab_g[0]), mean_r=float(mean_ab_g[1]), frac_g_gt1=np.nan))
+                                mean_g=float(mean_ab_g[0]), mean_r=float(mean_ab_g[1]), fraction_g_above_0_999=np.nan))
 
         out_c, out_p = {}, {}
         for m in ("A", "F", "P"):
@@ -139,7 +134,6 @@ def main():
             out_p[m] = C[te_idx] + ab[:, 0][:, None] * G_p[te_idx] + ab[:, 1][:, None] * R_p[te_idx]
         out_c["Psub"] = np.mean(preds_s_c, axis=0)
         out_p["Psub"] = np.mean(preds_s_p, axis=0)
-        # Check Linear-6 A matches cached AA on clean trajectories (<1e-10)
         err_c = {m: np.sqrt((out_c[m].real - Y[te_idx].real) ** 2 + (out_c[m].imag - Y[te_idx].imag) ** 2).mean(axis=1) for m in out_c}
         err_p = {m: np.sqrt((out_p[m].real - Y[te_idx].real) ** 2 + (out_p[m].imag - Y[te_idx].imag) ** 2).mean(axis=1) for m in out_p}
         return err_c, err_p
@@ -179,10 +173,8 @@ def main():
                 ("paper_I_FvsA", "eF_c", "eA_c", "eF_p", "eA_p"),
                 ("F_minus_Psub", "eF_c", "ePs_c", "eF_p", "ePs_p"),
                 ("F_minus_P", "eF_c", "eP_c", "eF_p", "eP_p"),
-                ("Psub_minus_F_err_on_other", None, None, None, None),
             ]
-            for name, xc, yc, xp, yp in comparisons[:3]:
-                # delta = err_X - err_Y
+            for name, xc, yc, xp, yp in comparisons:
                 dc = d[xc] - d[yc]
                 dp_ = d[xp] - d[yp]
                 t_c = pd.DataFrame(dict(person=d.person, tag=d.tag, delta=dc, dp=dp_))
@@ -194,28 +186,21 @@ def main():
                 results.append(dict(scope=lab, comparison=name + " (delta=eX-eY)", metric="I_clean", **summarize(ic)))
                 results.append(dict(scope=lab, comparison=name + " (delta=eX-eY)", metric="I_pert", **summarize(ip)))
                 results.append(dict(scope=lab, comparison=name + " (delta=eX-eY)", metric="S_like=I_pert-I_clean", **summarize(ip - ic)))
-                # mean error diff X - Y on other and pattern separately
                 for grp_nm, sub in t_c.groupby("grp"):
                     pm = sub.groupby("person")[["delta", "dp"]].mean()
                     results.append(dict(scope=lab, comparison=f"{name} on {grp_nm}", metric="mean(eX-eY)_clean", **summarize(pm.delta.values)))
-                # mean error levels on other and pattern
-                for grp_nm, sub in t_c.groupby("grp"):
-                    for col_x, short in (("eA_c", "A"), ("eF_c", "F"), ("eP_c", "P"), ("ePs_c", "Psub")):
-                        dcol = d.loc[sub.index, col_x]
-                        pm = pd.Series(dcol.values).groupby(sub.person.values).mean()
-                        results.append(dict(scope=lab, comparison=f"err_{short} on {grp_nm}", metric="abs_err", **summarize(pm.values)))
-    res_df = pd.DataFrame(results).drop_duplicates()
+            # These absolute scores do not depend on the chosen contrast.
+            for grp_nm, sub in d.groupby(np.where(d.tag == "other", "other", "pattern")):
+                for col_x, short in (("eA_c", "A"), ("eF_c", "F"), ("eP_c", "P"), ("ePs_c", "Psub")):
+                    dcol = d.loc[sub.index, col_x]
+                    pm = pd.Series(dcol.values).groupby(sub.person.values).mean()
+                    results.append(dict(scope=lab, comparison=f"err_{short} on {grp_nm}", metric="abs_err", **summarize(pm.values)))
+    res_df = pd.DataFrame(results)
     assert res_df.groupby(['scope','comparison','metric']).size().max()==1
     res_df.to_csv(OUT / "ipn_pattern_only_results.csv", index=False)
     pd.DataFrame(motion_rows).to_csv(OUT / "ipn_pattern_only_gains.csv", index=False)
 
-    print("\n=== GAIN STATS (mean over outer fits) ===")
-    mg = pd.DataFrame(motion_rows)
-    print(mg.groupby("model")[["n_train", "mean_g", "mean_r"]].mean().to_string(), flush=True)
-    print("\n=== IPN KEY RESULTS ===")
-    show = res_df[res_df.comparison.str.contains("paper_I|F_minus_Psub|mean\\(eX-eY\\)") & res_df.metric.isin(["I_clean", "I_pert", "S_like=I_pert-I_clean", "mean(eX-eY)_clean"])]
-    print(show[["scope", "comparison", "metric", "mean", "lo", "hi", "neg", "n", "sign_p", "wilcoxon_p"]].to_string(index=False), flush=True)
-    # DexYCB Table 5 chains: apply val6-trained weights on train31
+    # Each transferred fit uses the 31 development participants.
     bz = np.load(args.cache / "dex_init_baseline.npz")
     meta = pd.read_csv(args.cache / "dex_init_baseline_meta.csv")
     Ld = meta.L.to_numpy()
@@ -253,7 +238,7 @@ def main():
     eo["Psub"] = np.mean([err_for(ms, ch_o) for ms in m_subs], axis=0)
     ep_d["Psub"] = np.mean([err_for(ms, ch_p) for ms in m_subs], axis=0)
 
-    # Verify paper Linear-6 S reproduction
+    # The fixed linear comparison must agree with the main experiment.
     df0 = pd.DataFrame(dict(seq=seq_arr, do=eo["F"] - eo["A"], dp=ep_d["F"] - ep_d["A"]))
     sm0 = df0.groupby("seq")[["do", "dp"]].mean()
     assert abs((sm0.dp - sm0.do).mean() - 8.385214) < 1e-4, (sm0.dp - sm0.do).mean()
